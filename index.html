@@ -5,6 +5,7 @@
 <meta name="description" content="붕어빵 구워서 파는 픽셀 게임. 한 번 더 구울수록 비싸지는데 가끔 타요. 지금은 테스트판이에요.">
 <meta property="og:type" content="website"><meta property="og:title" content="붕세권 정복 (테스트판)"><meta property="og:description" content="붕어빵 구워서 파는 픽셀 게임. 한 번 더?"><meta property="og:url" content="https://bungsejeongbok.github.io/"><meta property="og:image" content="https://bungsejeongbok.github.io/cover.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@bungsejeongbok">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<script>window.COUNT=1</script><script data-goatcounter="https://bungsejeongbok.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>붕세권 정복</title>
 <meta name="claude:search" content="붕세권 정복: 붕어빵 노점을 지역마다 옮겨 다니며 별 3개를 모으는 한국어 픽셀 타이쿤 게임. 제한 시간 안에 몰려드는 손님에게 붕어빵을 팔고, 한 번 더 구울수록 값이 오르지만 탈 확률도 오르고, 잘 구워진 붕어빵을 골라 손님 주문대로 봉투에 담아 판다. 번 돈으로 틀과 재료를 업그레이드한다. 푸시 유어 럭, 확률 게임, 장사 타이쿤, 요리 게임.">
@@ -396,7 +397,10 @@ const TUT=[
   {sel:M1+' .bt button:last-child',t:'황금빛 완성! <b>꺼내서</b> 진열대에 올려요.',done:()=>D.tray.length>0},
   {sel:'#sell',up:1,t:'주문에 맞는 붕어빵이 골라졌어요. <b>건네기</b>를 눌러요.',done:()=>D.served>0},
   {t:'잘했어요! 진짜 장사는 <b>75초</b> 동안 손님이 몰려와요. 많이 팔아서 <b>별 3개</b>를 받으면 다음 동네가 열려요. 이제 <b>지도</b>에서 동네를 고르고 시작해요.',end:true}];
-function tutDone(){D.tut=null;if(morning)S=clone(morning);S.tut=1;replay=false;save();$('tut').hidden=true;$('order').parentElement.classList.remove('tut-see');document.querySelectorAll('.tut-on').forEach(e=>e.classList.remove('tut-on'));ding(900);mapView()}
+/* 몇 명이 어디까지 했는지 숫자만 셈 (깃허브판에서만 켜짐) */
+const TQ=[];function track(path,title){try{if(!window.COUNT)return;TQ.push({path,title,event:true});sendQ()}catch{}}
+function sendQ(n=0){const c=window.goatcounter&&window.goatcounter.count;if(!c){if(n<20)setTimeout(()=>sendQ(n+1),500);return}while(TQ.length)c.call(window.goatcounter,TQ.shift())}
+function tutDone(){if(!replay&&D&&D.tut!=null){const e=TUT[D.tut]&&TUT[D.tut].end;track(e?'2-tutorial-done':'2-tutorial-skip',e?'2. 튜토리얼 끝냄':'2. 튜토리얼 건너뜀')}D.tut=null;if(morning)S=clone(morning);S.tut=1;replay=false;save();$('tut').hidden=true;$('order').parentElement.classList.remove('tut-see');document.querySelectorAll('.tut-on').forEach(e=>e.classList.remove('tut-on'));ding(900);mapView()}
 function tutStep(){
   const T=TUT[D.tut],el=T.sel&&document.querySelector(T.sel),b=document.querySelector('#tut .bub'),f=document.querySelector('#tut .fing');
   document.querySelectorAll('.tut-on').forEach(e=>e!==el&&e.classList.remove('tut-on'));
@@ -541,9 +545,10 @@ function intro(){
   $('st').replaceWith(steps());$('go').onclick=S.tut?mapView:openDay;if(!S.tut)$('go').textContent='장사 배우기';if($('re'))$('re').onclick=()=>{S=fresh();save();intro()};
 }
 function close(){
+  if(S.day===1)track('3-day1','3. 첫날 장사 끝냄');if(S.day===5)track('3-day5','3. 5일째 장사 끝냄');
   phase='shop';const d=D;D=null;const e=d.sales+d.tips,st=star(e),was=S.stars[S.at];S.stars[S.at]=Math.max(was,st);S.day++;d.rent=rent();S.cash-=d.rent;
-  if(st===3&&S.at===REGIONS.length-1&&S.reg===S.at&&!S.done){S.done={days:S.day-1,sum:S.sales,rep:S.rep,served:d.served};save();ending();return}
-  const clear=st===3&&S.at===S.reg&&S.reg<REGIONS.length-1;if(clear)S.reg++;save();shop(d,st,e,clear);hold(900);
+  if(st===3&&S.at===REGIONS.length-1&&S.reg===S.at&&!S.done){S.done={days:S.day-1,sum:S.sales,rep:S.rep,served:d.served};save();track('4-clear-5','4. 엔딩 봄 (축제 광장 별 3개)');ending();return}
+  const clear=st===3&&S.at===S.reg&&S.reg<REGIONS.length-1;if(clear){track('4-clear-'+(S.at+1),`4. ${REGIONS[S.at].n} 별 3개`);S.reg++}save();shop(d,st,e,clear);hold(900);
 }
 /* 굽느라 연타하던 손가락이 새 화면의 버튼을 누르지 않게 잠깐 막음 */
 let holdT=0;function hold(ms){const p=$('panel');p.inert=true;clearTimeout(holdT);holdT=setTimeout(()=>{p.inert=false;p.classList.remove('wait')},ms)}
@@ -694,7 +699,7 @@ function titleView(){
   phase='title';D=null;street();sign();$('title').hidden=false;
   const old=!!(S.tut||S.day>1);$('tgo').textContent=old?'이어하기':'시작하기';$('tnew').hidden=!old;$('tnew').textContent='처음부터 새로 하기';
 }
-$('tgo').onclick=()=>{$('title').hidden=true;audioOn();ding(700);if(S.done&&!S.done.seen)ending();else if(S.tut)mapView();else openDay()};
+$('tgo').onclick=()=>{track(S.tut?'1-continue':'1-start',S.tut?'1. 이어하기 누름':'1. 처음 시작 누름');$('title').hidden=true;audioOn();ding(700);if(S.done&&!S.done.seen)ending();else if(S.tut)mapView();else openDay()};
 let tarm=0;$('tnew').onclick=()=>{if(!tarm){$('tnew').textContent='진행이 지워져요. 정말요?';tarm=setTimeout(()=>{tarm=0;$('tnew').textContent='처음부터 새로 하기'},2500);return}clearTimeout(tarm);tarm=0;S=fresh();save();titleView()};
 function start(d){
   try{S=d&&d.stars?d:JSON.parse(localStorage.getItem(KEY));if(!S||!S.stars)S=fresh()}catch{S=fresh()}S.deco??=[];S.hide??=[];S.awn??=0;S.at??=S.reg;S.paid??=REGIONS.map((_,i)=>i<=S.reg?1:0);
@@ -719,7 +724,7 @@ function menu(){
   on2('re',()=>ask('오늘 장사를 처음부터 다시 할까요?','오늘 번 돈과 쓴 재료비는 없던 일이 돼요.','다시 하기',()=>{back();leavePlay();openDay()}));
   on2('map',()=>ask('지도로 나갈까요?','오늘 장사는 저장되지 않아요.','나가기',()=>{back();leavePlay();mapView()}));
   on2('home',()=>play?ask('시작화면으로 갈까요?',tut?'튜토리얼은 나중에 다시 할 수 있어요.':'오늘 장사는 저장되지 않아요.','나가기',()=>{back();titleView()}):titleView());
-  on2('who',()=>{ding(600);w.innerHTML=`<div class="who"><h2>만든 사람</h2><p class="nm">붕세권 정복</p><p>기획 · 제작<br><b>@bungsejeongbok</b></p><p>글꼴<br><b>Galmuri</b></p><p class="mk2">© 2026 붕세권 정복. 게임과 그림을 허락 없이 가져가거나 다시 올리지 말아 주세요.</p></div><button id="m-bk" class="pri">돌아가기</button>`;w.querySelector('.who').prepend(pxImg('f4',26,15,c=>fish(c,4)));$('m-bk').onclick=menu;$('m-bk').focus({preventScroll:true})});
+  on2('who',()=>{ding(600);w.innerHTML=`<div class="who"><h2>만든 사람</h2><p class="nm">붕세권 정복</p><p>기획 · 제작<br><b>@bungsejeongbok</b></p><p>글꼴<br><b>Galmuri</b></p><p class="mk2">© 2026 붕세권 정복. 게임과 그림을 허락 없이 가져가거나 다시 올리지 말아 주세요.<br>몇 명이 어디까지 했는지 숫자만 세고, 누구인지는 저장하지 않아요.</p></div><button id="m-bk" class="pri">돌아가기</button>`;w.querySelector('.who').prepend(pxImg('f4',26,15,c=>fish(c,4)));$('m-bk').onclick=menu;$('m-bk').focus({preventScroll:true})});
   on2('end',()=>{$('menu').hidden=true;audioOn();ending()});
   on2('tut',()=>{$('menu').hidden=true;$('title').hidden=true;audioOn();S.tut=0;replay=true;openDay()});
   w.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{const k=b.dataset.o,v=!opt[k];b.setAttribute('aria-checked',v);setOpt(k,v)});
