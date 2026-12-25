@@ -117,7 +117,7 @@ button:not(:disabled):active{transform:translateY(2px)}
 .decoon #scene{position:sticky;top:var(--st,0px);z-index:6;box-shadow:0 6px 0 #0004}.decoon main{padding-top:8px}#panel #dtip{position:sticky;top:calc(var(--st,0px) + (min(100vw,480px) - 32px)*.4333 + 8px);z-index:5;min-height:2.9em;padding:6px 0;background:var(--paper)}
 .awn{display:flex;align-items:center;gap:10px}.awn b{font-size:15px;white-space:nowrap}#aw{display:flex;gap:8px;flex:1}#aw button{flex:1;min-width:0;max-width:56px;height:44px;padding:0;color:#fff;font-size:17px}#aw .on{outline:4px solid var(--sun);outline-offset:-1px;box-shadow:inset 0 0 0 3px #fff}#aw .lock{opacity:.4}
 .item{cursor:pointer}.item .pvb{background:none;border:0;box-shadow:none;padding:0;min-height:0;display:block;margin:0 auto}.item.pv{outline:4px solid var(--sun);background:#fffbe6}
-.deco{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.item{border:3px solid var(--ink);background:#fff;padding:6px;display:grid;gap:3px;align-content:start;text-align:center}.item img{width:90px;height:54px;margin:0 auto}.item b{font-size:15px}.item span{font-size:13px;color:var(--soft);line-height:1.3}.item.own{background:#fff3c2}
+.deco{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0;grid-auto-rows:1fr}.item{border:3px solid var(--ink);background:#fff;padding:6px;display:grid;gap:3px;grid-template-rows:auto auto 1fr auto;text-align:center}.item img{width:90px;height:54px;margin:0 auto}.item b{font-size:15px}.item span{font-size:13px;color:var(--soft);line-height:1.3;min-height:2.6em;display:grid;align-content:center}.item .buy{white-space:nowrap}@media(max-width:345px){.item .buy{font-size:14px;letter-spacing:-.5px;padding-inline:0}.item b{font-size:14px;letter-spacing:-.5px;white-space:nowrap}}.item.own{background:#fff3c2}
 .nb,#cash,button small{white-space:nowrap}.nudge{animation:ndg .35s}@keyframes ndg{40%{transform:scale(1.05)}}.goals{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:4px 0 6px}.goals div{border:3px solid var(--ink);background:#fff;text-align:center;font-size:15px;line-height:1.3;padding:2px 0;white-space:nowrap}.goals i{display:block;font-style:normal;color:#e0a000;font-size:14px}
 .pips{display:flex;gap:3px;justify-content:center;margin-top:3px}.pips b{width:9px;height:9px;border:2px solid #fff6;background:transparent}.pips b.f{background:var(--sun);border-color:#fff}
 #say .pips{justify-content:flex-start}.pips.big b{width:12px;height:12px;border-color:var(--ink);background:#fff}.pips.big b.f{background:var(--red)}
@@ -350,36 +350,36 @@ RIVAL.forEach((x,i)=>x.a=i);[RIVAL[7],RIVAL[8]]=[RIVAL[8],RIVAL[7]];
 const HOW={2:'손님을 뺏어가요',4:'2명씩 데려가요',7:'붕어빵을 물어가요',9:'방해 4가지를 써요',12:'손님을 낚아가요',14:'틀을 꽁꽁 얼려요'};
 const isB=i=>i%5===2||i%5===4,bossT=i=>i%5===2?'중간 보스':i===14?'끝판 보스':'지역 보스';
 const chal=i=>isB(i)&&S.stars[i]===3&&!S.won.includes(i),con=i=>S.stars[i]===3&&(!isB(i)||S.won.includes(i));
-/* 가게 꾸미기: 비쌀수록 효과가 큼. cust 손님 늘어남, wait 기다림, tip 팁, price 값 */
+/* 가게 꾸미기: 비쌀수록 효과가 큼. wait 기다림, tip 팁, price 값 */
 const DECO=[
   {k:'plant',n:'화분',c:9000,r:0,e:{tip:.05},d:'팁 +5%'},
   {k:'gsign',n:'할머니 나무 간판',c:0,r:0,win:1,e:{wait:.1},d:'기다림 +10%'},
   {k:'waffle',n:'와플 명패',c:0,r:0,win:2,e:{tip:.1},d:'팁 +10%'},
   {k:'origin',n:'진짜 원조 현판',c:0,r:0,win:3,e:{price:.05},d:'값 +5%'},
-  {k:'robot',n:'고장 난 로봇',c:0,r:0,win:4,e:{cust:.15},d:'손님 +15%'},
+  {k:'robot',n:'고장 난 로봇',c:0,r:0,win:4,e:{wait:.1},d:'기다림 +10%'},
   {k:'crown',n:'붕어빵 왕관',c:0,r:0,win:5,e:{price:.1,tip:.1},d:'값·팁 +10%'},
-  {k:'whistle',n:'역장 호루라기',c:0,r:5,win:6,e:{cust:.1},d:'손님 +10%'},
+  {k:'whistle',n:'역장 호루라기',c:0,r:5,win:6,e:{tip:.08},d:'팁 +8%'},
   {k:'bell',n:'경매 종',c:0,r:5,win:7,e:{tip:.15},d:'팁 +15%'},
   {k:'board',n:'서핑 보드',c:0,r:5,win:9,e:{wait:.15},d:'기다림 +15%'},
   {k:'nest',n:'갈매기 둥지',c:0,r:5,win:8,e:{price:.08},d:'값 +8%'},
-  {k:'pearl',n:'용왕의 여의주',c:0,r:5,win:10,e:{price:.12,cust:.12},d:'값·손님 +12%'},
+  {k:'pearl',n:'용왕의 여의주',c:0,r:5,win:10,e:{price:.12,tip:.1},d:'값 +12%, 팁 +10%'},
   {k:'snowman',n:'꼬마 눈사람',c:0,r:10,win:11,e:{wait:.1},d:'기다림 +10%'},
-  {k:'sled',n:'나무 썰매',c:0,r:10,win:12,e:{cust:.1},d:'손님 +10%'},
+  {k:'sled',n:'나무 썰매',c:0,r:10,win:12,e:{wait:.1},d:'기다림 +10%'},
   {k:'rod',n:'얼음 낚싯대',c:0,r:10,win:13,e:{tip:.15},d:'팁 +15%'},
   {k:'lantern',n:'온천 등불',c:0,r:10,win:14,e:{price:.08},d:'값 +8%'},
-  {k:'yeti',n:'설인 인형',c:0,r:10,win:15,e:{price:.12,cust:.12},d:'값·손님 +12%'},
-  {k:'lights',n:'전구 줄',c:17000,r:0,e:{cust:.1},d:'손님 +10%'},
+  {k:'yeti',n:'설인 인형',c:0,r:10,win:15,e:{price:.12,tip:.1},d:'값 +12%, 팁 +10%'},
+  {k:'lights',n:'전구 줄',c:17000,r:0,e:{tip:.08},d:'팁 +8%'},
   {k:'menu',n:'손글씨 메뉴판',c:28000,r:0,e:{wait:.1},d:'기다림 +10%'},
-  {k:'cushion',n:'보리 방석',c:38000,r:1,e:{wait:.1,tip:.05},d:'기다림 +10%, 팁 +5%'},
+  {k:'cushion',n:'깨비 방석',c:38000,r:1,e:{wait:.1,tip:.05},d:'기다림 +10%, 팁 +5%'},
   {k:'radio',n:'옛날 라디오',c:55000,r:1,e:{tip:.15},d:'팁 +15%'},
-  {k:'neon',n:'네온 간판',c:90000,r:2,e:{cust:.2},d:'손님 +20%'},
-  {k:'statue',n:'황금 붕어 조각상',c:160000,r:3,e:{price:.1,cust:.1},d:'값 +10%, 손님 +10%'},
-  {k:'led',n:'대형 전광판',c:270000,r:4,e:{cust:.3,wait:.1},d:'손님 +30%, 기다림 +10%'},
+  {k:'neon',n:'네온 간판',c:90000,r:2,e:{price:.05},d:'값 +5%'},
+  {k:'statue',n:'황금 붕어 조각상',c:160000,r:3,e:{price:.1,tip:.08},d:'값 +10%, 팁 +8%'},
+  {k:'led',n:'대형 전광판',c:270000,r:4,e:{price:.05,wait:.1},d:'값 +5%, 기다림 +10%'},
   {k:'pin',n:'바람개비',c:60000,r:5,e:{tip:.08},d:'팁 +8%'},
-  {k:'rug',n:'레드 카펫',c:85000,r:5,e:{cust:.08},d:'손님 +8%'},
+  {k:'rug',n:'레드 카펫',c:85000,r:5,e:{wait:.1},d:'기다림 +10%'},
   {k:'flags',n:'삼각 깃발',c:120000,r:6,e:{tip:.12},d:'팁 +12%'},
   {k:'heater',n:'모닥불',c:170000,r:7,e:{wait:.15},d:'기다림 +15%'},
-  {k:'balloon',n:'붕어 풍선',c:260000,r:9,e:{cust:.15},d:'손님 +15%'},
+  {k:'balloon',n:'붕어 풍선',c:260000,r:9,e:{price:.05,tip:.05},d:'값 +5%, 팁 +5%'},
   {k:'tree',n:'반짝이 트리',c:500000,r:10,e:{price:.06,wait:.1},d:'값 +6%, 기다림 +10%'},
   {k:'trim',n:'황금 처마',c:900000,r:12,e:{price:.12},d:'값 +12%'}];
 const ART={
@@ -669,7 +669,7 @@ const EVS={
 /* 산골: 낚싯줄(건네면 놓침), 얼음(톡톡 깨기), 눈보라(주문이 안 보임) */
 Object.assign(EVS,{
   hook:{t:'낚싯줄을 던져요!',say:'월척이다!',w:2.8,d:1,go(u,e){if((u.srv||0)>e.n){e.miss=1;pop('줄이 끊겼다!','#9bd25a',40,60);ding(1300);return}const n=Math.min(1,u.me);if(!n)return;u.me-=n;u.op+=n;for(let i=0;i<n;i++){const w=u.meq.pop();if(w)duelGo(w,0,30+i*10)}pop(`손님 ${n}명 낚임!`,'#ff9a7a',44,60);ding(170);tug()}},
-  freeze:{t:'얼음 입김을 불어요!',say:'후우우우!',d:1,go(){const a=D.molds.map((m,i)=>[m,i]).filter(([m])=>!m.ice&&!m.busy&&m.s!==-1).sort(()=>Math.random()-.5).slice(0,2);a.forEach(([m,i])=>{m.ice=3;m.fx='pop';grill(i)});boom();shake();if(a.length)pop('틀이 얼었어요!','#7fd0ff',46,60)}},
+  freeze:{t:'얼음 입김을 불어요!',say:'후우우우!',d:1,go(){const a=D.molds.map((m,i)=>[m,i]).filter(([m])=>!m.ice&&!m.busy&&m.s!==-1).sort(()=>Math.random()-.5).slice(0,2);a.forEach(([m,i])=>{m.ice=1;m.fx='pop';grill(i)});boom();shake();if(a.length)pop('틀이 얼었어요!','#7fd0ff',46,60)}},
   snow:{t:'눈보라가 몰아쳐요!',say:'쿠어어어어!',d:4.5,go(){restart($('say'),'snowy')},end(){$('say').classList.remove('snowy')}}});
 function evStep(u,dt){
   const L=u.r.ev;if(!L)return;const e=u.e;
@@ -868,7 +868,7 @@ function grill(only){
   D.molds.forEach((m,i)=>{if(only!==undefined&&only!==i)return;const el=G.children[i],key=[m.s,m.busy,m.msg,S.cash<cost(),S.cash-cost()<-DEBT,D.tray.length>=TRAY,D.tut!=null,cost(),m.s>=0&&m.s!==null?price(m.s)+'/'+risk(m.s):'',m.f,m.ice].join();if(el._d===D&&el._k===key&&!m.fx)return;el._d=D;el._k=key;el.innerHTML='';el.className='mold'+(m.busy?' bake':'')+(m.fx?' '+m.fx:'')+(m.s===4?' gold':m.s===-1?' burn':'')+(m.ice?' ice':'');m.fx='';const T2=two();
     T2&&m.s>=0&&m.s!==null?fishF(el,m.s+(m.f?.5:0)):fishEl(el,m.s);const p=document.createElement('p'),row=document.createElement('div');row.className='bt';el.append(p,row);
     const B=(cl,html,fn,dis)=>{const b=document.createElement('button');b.className=cl;b.innerHTML=html;b.disabled=!!dis;b.onclick=fn;row.append(b)};
-    if(m.ice){p.textContent='꽁꽁 얼었어요!';B('icb wide',`얼음 깨기<small>${'●'.repeat(m.ice)}</small>`,()=>{if(--m.ice<=0){m.ice=0;m.fx='pop';ding(1300)}else{m.fx='crk';ding(1700)}buzz(20);grill(i)});return}
+    if(m.ice){p.textContent='꽁꽁 얼었어요!';B('icb wide','얼음 깨기',()=>{if(--m.ice<=0){m.ice=0;m.fx='pop';ding(1300)}else{m.fx='crk';ding(1700)}buzz(20);grill(i)});return}
     if(T2&&m.s===null){p.textContent='무슨 맛?';const no=D.tut==null&&S.cash-cost()<-DEBT;FL.forEach((x,f)=>B('more pf'+f,x.n,()=>pour(i,f),no));return}
     if(m.s===null){p.textContent='빈 틀';B('more wide',`반죽 붓기${S.cash<cost()?'<small>외상으로</small>':''}`,()=>pour(i),D.tut==null&&S.cash-cost()<-DEBT);return}
     if(m.s<0){p.textContent='앗, 탔다!';B('trash wide','휴지통에 버리기',()=>{m.s=null;ding(200);grill(i)});return}
@@ -1130,7 +1130,7 @@ function step(dt){
   D.time-=dt;const sec=Math.max(0,Math.ceil(D.time));if(sec!==D.sec){D.sec=sec;head();hurry(sec)}
   if(D.time<=0){timeUp();return}
   if(!D.boss&&!d1()&&D.time<DAY*.64){D.boss=1;D.queue.unshift(BOSS[S.at])}
-  if((D.spawn-=dt)<0&&D.queue.length<(d1()?2:5)){D.queue.push(guest());D.spawn=R(1.6,3)*.85/(1+bonus('cust'))}
+  if((D.spawn-=dt)<0&&D.queue.length<(d1()?2:5)){D.queue.push(guest());D.spawn=R(1.6,3)*.85}
   const G=D.g;
   if(G){const tx=G.w.boss?BX:106;if(G.x>tx)G.x=Math.max(tx,G.x-(G.w.boss?60:40)*dt);G.t-=dt;if(G.w.boss){if(G.c<1&&G.t<G.max*.5){G.c=1;bossSay(G.w.half)}else if(G.c<2&&G.t<G.max*.22){G.c=2;bossSay(G.w.low,2200,'mad')}}const r=Math.max(0,G.t/G.max),_=patBar(r);if(G.t<=0)leave(true)}
   else{patBar(0);if((D.wait-=dt)<0&&D.queue.length)next()}
@@ -1159,6 +1159,7 @@ function titleDraw(){
   if(FS)tg.drawImage(FS,64,fy,52,30);
   for(let i=0;i<4;i++){const a=T*1.5+i*1.57,x=90+Math.cos(a)*40,y=fy+15+Math.sin(a)*22;if(Math.sin(T*6+i)>0){q('#fff',x,y-1,1,3);q('#fff',x-1,y,3,1)}}
   for(let i=0;i<4;i++){const t=(T*.5+i/4)%1;tg.fillStyle=`rgba(255,255,255,${.5*(1-t)})`;tg.fillRect(Math.round(58+i*4+Math.sin(T*2+i)*2),Math.round(212-t*14),3,3)}
+  /* 노란 고양이 깨비, 하얀 고양이 파프 */
   const WCAT={B:'#f3f0f5',S:'#d4cdd9',W:'#ffffff',K:'#3a3448',E:'#4f8fd6',P:'#f5a3b0'},blink=(T%3.2)<.15,wb=(T%4.1)<.15;
   CAT.forEach((rw,j)=>{for(let i=0;i<12;i++){if(CATP[rw[i]])q(blink&&rw[i]==='E'?CATP.B:CATP[rw[i]],84+i,230+j);if(WCAT[rw[i]])q(wb&&rw[i]==='E'?WCAT.B:WCAT[rw[i]],100+i,230+j)}});
   if(!calm&&Math.sin(T*1.3)>.6){const hy=224-Math.round((T*8)%6);q('#e8334a',96,hy,1,1);q('#e8334a',98,hy,1,1);q('#e8334a',96,hy+1,3,1);q('#e8334a',97,hy+2,1,1)}
