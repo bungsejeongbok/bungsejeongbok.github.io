@@ -194,7 +194,7 @@ body:not(.mapon) #panel #go{position:sticky;bottom:8px;z-index:3}
 </style>
 <style>
 #mbt{display:flex;align-items:center;gap:6px}.pz{display:none;width:12px;height:12px;border-inline:4px solid var(--ink)}.playing .pz{display:block}
-#menu{position:fixed;inset:0;z-index:50;background:#1a0e0cc0;display:grid;place-items:center;padding:12px;overflow:auto}
+.brg{background:#dfe8ff!important}#menu .bimg{display:block;width:min(100%,calc((100vh - 410px)*.8));margin:0 auto 8px;border:4px solid var(--ink)}#menu{position:fixed;inset:0;z-index:50;background:#1a0e0cc0;display:grid;place-items:center;padding:12px;overflow:auto}
 #menu .win{width:min(100%,380px);background:var(--paper);border:4px solid var(--ink);box-shadow:0 0 0 4px var(--sun),0 8px 0 4px #0006;padding:14px}
 #menu h2{font-size:24px;line-height:1.2;text-align:center;margin:0 0 10px}#menu p{text-align:center;margin:0 0 10px}
 #menu .win>button{display:block;width:100%;margin-top:7px;font-size:17px;min-height:46px}#menu .pri{background:var(--sun)}#menu .red{background:#ffc9bf}
@@ -726,7 +726,7 @@ function duelEnd(){
   phase='shop';const u=D.duel,r=u.r,i=S.at,win=u.me>u.op,first=win&&!S.won.includes(i);D=null;if(!win)(S.lose??={})[i]=(S.lose[i]||0)+1;
   if(first){S.won.push(i);S.rep=Math.min(100,S.rep+15);if(!has(r.prize))S.deco.push(r.prize)}
   const lastR=i===REGIONS.length-1,fin=first&&lastR&&!S.done,opened=first&&S.reg===i&&!lastR;if(opened)S.reg++;if(fin){S.done={days:S.day-1,sum:S.sales,rep:S.rep,served:0};track('4-clear-15','4. 엔딩 봄 (설인을 이김)')}const sea=first&&i%5===4&&!lastR;if(sea)track(i===4?'4-clear-5':'4-clear-sea',`4. ${AREAS[ar(i)]} 제패`);save();street();sign();if(win)track(`5-duel-${i+1}-win`,`5. 이김: ${r.n}`);
-  show(`<div class="endv"><h2>${win?'대결 승리!':u.me===u.op?'비겼어요!':'아깝게 졌어요'}</h2><p class="score">${u.me} : ${u.op}</p>${opened?`<p class="got">${sea?AREAS[ar(i)+1]:REGIONS[i+1].n} 열림!</p>`:''}${first?`<p class="got" style="color:var(--red)">${r.pn} 획득</p>`:''}<p style="font-size:18px">${win?r.win:r.lose}</p><div class="endb"><button class="go" id="go">${fin?'엔딩 보기':sea?'다음으로':win?'지도로 가기':'다시 대결하기'}</button>${win?'':'<button class="go" id="re" style="background:#fff">지도로 가기</button>'}</div></div>`);
+  show(`<div class="endv"><h2>${win?'대결 승리!':u.me===u.op?'비겼어요!':'아깝게 졌어요'}</h2><p class="score">${u.me} : ${u.op}</p>${opened?`<p class="got">${sea?AREAS[ar(i)+1]:REGIONS[i+1].n} 열림!</p>`:''}${first?`<p class="got" style="color:var(--red)">${r.pn} 획득</p>`:''}<p style="font-size:18px">${win?r.win:r.lose}</p><div class="endb"><button class="go" id="go">${fin?'엔딩 보기':sea?'다음으로':win?'지도로 가기':'다시 대결하기'}</button>${win?'':'<button class="go" id="re" style="background:#fff">지도로 가기</button>'}${win&&!fin?BB:''}</div></div>`);bragOn({s:'붕어빵 대결',h:`${jul(r.s)} 이겼다!`,st:`${u.me} : ${u.op}`,x:`붕어빵 대결에서 ${jul(r.s)} 이겼다!`});
   u.walk=[];u.say=win?r.bad:'';u.st=1;if(win)u.opq=u.opq.slice(0,1);EV=u;document.body.classList.add('dueling');sc.height=108;hold(900);
   if(win){flash();fanfare();setTimeout(fanfare,600)}else grump();
   $('go').onclick=fin?ending:sea?()=>areaClear(ar(i)):win?mapView:openDuel;if($('re'))$('re').onclick=mapView;
@@ -980,7 +980,7 @@ function shop(d,st,e,clear,only){
   const can=()=>Object.entries(UP).some(([k,v])=>v.c[S.up[k]]&&S.cash>=v.c[S.up[k]]);
   if(only){show(`<h2>가게 키우기</h2>${fameBox()}<div id="ups"></div><button class="go" id="dec" style="background:#fff">가게 꾸미기</button><button class="go" id="go"></button>`);upgrades();return}
   const prev=reg(),net=e-d.cost-d.rent,nc=chal(S.at)&&st===3;
-  show(`<div class="sum"><h2>${clear?`${prev.n} 정복!`:'장사 끝!'}</h2><p class="big">${starTxt(st)}</p><p class="net" style="color:${net<0?'var(--red)':'inherit'}">${net<0?'-':'+'}${won(Math.abs(net))}</p>${d.gift?`<p class="gift">선물: <b>${d.gift.n}</b> ${d.gift.d}</p>`:''}<p class="cal">판 돈 ${won(e)} · 쓴 돈 ${won(d.cost+d.rent)}</p>${nc?`<p class="newc">도전장이 왔어요!</p>`:`<p class="nx">${clear?`${REGIONS[S.reg].n} 열림!`:st===3?'목표 달성!':`${'★'.repeat(st+1)}까지 ${won(d.goal[st]-e)}`}</p>`}${fameBox(d)}</div><div class="two2"><button class="go" id="go">${nc?'도전장 보기':'지도로 가기'}</button><button class="go${can()?' dot':''}" id="grow" style="background:#fff">가게 키우기</button></div>`);
+  show(`<div class="sum"><h2>${clear?`${prev.n} 정복!`:'장사 끝!'}</h2><p class="big">${starTxt(st)}</p><p class="net" style="color:${net<0?'var(--red)':'inherit'}">${net<0?'-':'+'}${won(Math.abs(net))}</p>${d.gift?`<p class="gift">선물: <b>${d.gift.n}</b> ${d.gift.d}</p>`:''}<p class="cal">판 돈 ${won(e)} · 쓴 돈 ${won(d.cost+d.rent)}</p>${nc?`<p class="newc">도전장이 왔어요!</p>`:`<p class="nx">${clear?`${REGIONS[S.reg].n} 열림!`:st===3?'목표 달성!':`${'★'.repeat(st+1)}까지 ${won(d.goal[st]-e)}`}</p>`}${fameBox(d)}</div><div class="two2"><button class="go" id="go">${nc?'도전장 보기':'지도로 가기'}</button><button class="go${can()?' dot':''}" id="grow" style="background:#fff">가게 키우기</button></div>${st?BB:''}`);bragOn({s:`${prev.n} ${S.day-1}일째`,h:`${won(e)} 팔았다!`,st:starTxt(st),x:`붕어빵 ${won(e)}어치 팔았다!`});
   $('go').onclick=mapView;$('grow').onclick=()=>shop(null,0,0,false,true);
 }
 function upgrades(){
@@ -1048,6 +1048,28 @@ function areaClear(a){
   if(a)document.body.classList.add('endon');$('tr').replaceWith(trainPic(a));if($('nf'))fishF($('nf'),2.5);flash();fanfare();
   hold(1200);const go=()=>{S.sea=1;if(a)S.mt=1;save();mapView()};$('go').onclick=()=>{S.at=(a+1)*5;ding(900);go()};$('re').onclick=go;
 }
+/* ---------- 자랑하기: 그림 한 장에 가게, 기록, 주소, QR코드 ---------- */
+const BURL='https://bungsejeongbok.github.io/?ref=share',QN=33,QB=BigInt('0x3fc54fa7f82ba27a0dd6ea5976e9a242bb7455155d822350a0ff55555fc01bfae00ec22a906dd4fb937cf6ae5cedb2868650779b45b991fcee917515bf103254eb7b9ed4d5edc0cfa6bedab0a647d81468cb258522ab8c80489d30978385d6d649a87b36db087f900d6758c7f00b9d420a8bf63b74f5aff6ba88ef15dd5735fb20a72ab63fc93a854').toString(2).slice(1),jul=w=>w+((w.charCodeAt(w.length-1)-44032)%28?'을':'를');
+function card(o){
+  const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d'),q=(k,a,b,w,h)=>{x.fillStyle=k;x.fillRect(a,b,w,h)},t=(s,px,y,k,al='center',X=540,b=1)=>{x.font=`${b?'700 ':''}${px}px Galmuri11,sans-serif`;x.fillStyle=k;x.textAlign=al;x.fillText(s,X,y)};
+  x.imageSmoothingEnabled=false;q('#141a3a',0,0,1080,1350);for(let i=0;i<60;i++)q('#ffffff',(i*197)%1080,(i*331)%1350,i%4?6:12,i%4?6:12);
+  if(TT)x.drawImage(TT,160,34,760,170);const H=Math.min(78,sc.height),h=H*5;q('#2a1a16',78,218,924,h+24);x.drawImage(sc,0,0,180,H,90,230,900,h);
+  const y=h+300;q('#2a1a16',78,y-28,924,1290-y+28);q('#fbecc8',90,y-16,900,1290-y+4);
+  t(o.s,48,y+58,'#73523f','center',540,0);let px=96;x.font=`700 ${px}px Galmuri11`;while(px>48&&x.measureText(o.h).width>840){px-=12;x.font=`700 ${px}px Galmuri11`}t(o.h,px,y+178,'#d63a2c');if(o.st)t(o.st,72,y+274,'#e39c1c');
+  const z=6,W=QN*z,qx=962-W-12,qy=1262-W-12;q('#fff',qx-24,qy-24,W+48,W+48);for(let i=0;i<QN*QN;i++)if(QB[i]==='1')q('#17110f',qx+i%QN*z,qy+(i/QN|0)*z,z,z);
+  t('너도 구워볼래?',48,qy+76,'#2a1a16','left',126);t('bungsejeongbok',36,qy+136,'#2a1a16','left',126,0);t('.github.io',36,qy+180,'#2a1a16','left',126,0);return c;
+}
+function brag(o){
+  ding(900);track('6-share','6. 자랑하기 누름');const url=card(o).toDataURL('image/png'),bin=atob(url.split(',')[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  const T=`${o.x} 너도 해볼래?\n${BURL}`,w=$('menu').firstChild,say=(k,m)=>{$('b-no').textContent=m;ding(k?900:200)};
+  w.innerHTML=`<h2>자랑하기</h2><img class="bimg" alt="${o.h}" src="${url}"><p id="b-no" style="margin:4px 0 8px;font-size:15px">어떻게 보낼까요?</p><button id="b-ln" class="pri">링크 보내기</button><button id="b-pc" class="brg">그림 보내기</button><button id="b-x">닫기</button>`;$('menu').hidden=false;
+  const cp=async t=>{let ok=0;try{await navigator.clipboard.writeText(t);ok=1}catch{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch{}a.remove()}return ok},copy=async()=>{const ok=await cp(T);if($('b-no'))say(ok,ok?'복사했어요! 채팅에 붙여넣으세요.':'복사가 안 돼요.')};
+  $('b-ln').onclick=async()=>{track('6-share-link','6. 링크 보내기 누름');if(navigator.share)try{await navigator.share({text:T});return}catch(e){if(e&&e.name==='AbortError')return}copy()};
+  $('b-pc').onclick=async()=>{track('6-share-pic','6. 그림 보내기 누름');const c=cp(BURL);let sent=0;try{const d={files:[new File([u],'bungsegwon.png',{type:'image/png'})],text:T};if(navigator.canShare&&navigator.canShare(d)){sent=1;await navigator.share(d)}}catch(e){if(!e||e.name!=='AbortError')sent=0}
+    const ok=await c,m=[sent?'':'그림을 길게 눌러 저장하세요.',ok?'링크도 복사했어요!':''].filter(Boolean).join('<br>');if(m&&$('b-no')){$('b-no').innerHTML=m;ding(900)}};
+  $('b-x').onclick=()=>{$('menu').hidden=true;ding(420)};
+}
+const BB='<button class="go brg" id="bgb">자랑하기</button>',bragOn=o=>{if($('bgb'))$('bgb').onclick=()=>brag(o)};
 const trainPic=(a=0)=>{const m=pxImg('train'+a,150,62,c=>{const q=(k,x,y,w,h)=>{c.fillStyle=k;c.fillRect(x,y,w,h)},I='#2a1a16';
   ['#6aa6d8','#8abde4','#aed4ee'].forEach((k,i)=>q(k,0,i*9,150,9));q('#fff3c2',126,5,8,8);q('#fff3c2',125,6,10,6);q('#3f86bc',0,26,150,14);q('#fff',0,26,150,1);for(let i=0;i<20;i++)q('#8fc4e6',(i*37)%146,28+(i*5)%11,5,1);
   if(a){q('#c4dcee',0,18,150,22);[[24,34],[70,40],[118,36]].forEach(([x,h])=>{for(let j=0;j<h;j++){const w=j*.9|0,cap=j<h*.4+(j*5)%3;q(cap?'#fff':'#8fa8c8',x-w,40-h+j,w,1);q(cap?'#d3e0ec':'#7690b4',x,40-h+j,w,1)}})}
@@ -1060,11 +1082,11 @@ const trainPic=(a=0)=>{const m=pxImg('train'+a,150,62,c=>{const q=(k,x,y,w,h)=>{
   [[8,18],[3,12],[0,7]].forEach(([x,y],i)=>q('#fff',x,y,7-i,5-i))});m.classList.add('trn');m.style.cssText='height:auto;border:4px solid var(--ink);display:block;margin:4px auto 10px';return m};
 function ending(){
   phase='end';D=null;street();sign();const e=S.done;
-  show(`<div class="endv"><p class="big" style="font-size:22px;letter-spacing:-1px;white-space:nowrap">★★★★★★★★★★★★★★★</p><h2>붕세권 정복!</h2><p>축하해요!<br><b>3개 지역, 15곳</b>을 모두 정복했어요.</p>${twoMaps()}<div class="row"><span>걸린 날</span><b>${e.days}일</b></div><div class="row"><span>판 돈 모두</span><b>${won(e.sum)}</b></div><div class="row"><span>소문</span><b>${e.rep}</b></div><p class="mk">지금은 테스트판이에요. 새 지역을 더 만들고 있어요!<br>© 2026 붕세권 정복 @bungsejeongbok</p><div class="endb"><button class="go" id="go">계속 장사하기</button><button class="go" id="re" style="background:#fff">처음부터 새로 하기</button></div></div>`);
+  show(`<div class="endv"><p class="big" style="font-size:22px;letter-spacing:-1px;white-space:nowrap">★★★★★★★★★★★★★★★</p><h2>붕세권 정복!</h2><p>축하해요!<br><b>3개 지역, 15곳</b>을 모두 정복했어요.</p>${twoMaps()}<div class="row"><span>걸린 날</span><b>${e.days}일</b></div><div class="row"><span>판 돈 모두</span><b>${won(e.sum)}</b></div><div class="row"><span>소문</span><b>${e.rep}</b></div><p class="mk">지금은 테스트판이에요. 새 지역을 더 만들고 있어요!<br>© 2026 붕세권 정복 @bungsejeongbok</p><div class="endb"><button class="go" id="go">계속 장사하기</button>${BB}<button class="go" id="re" style="background:#fff">처음부터 새로 하기</button></div></div>`);
   document.body.classList.add('endon');$('panel').classList.add('wait');hold(2500);
   if(!calm){const c=document.createElement('div');c.className='conf';c.setAttribute('aria-hidden','true');c.innerHTML=Array.from({length:46},(_,i)=>`<i style="left:${R(0,100)}%;background:${['#ffd24a','#d63a2c','#7fd0ff','#9bd25a','#fff3d6'][i%5]};animation-delay:${R(0,2.2).toFixed(2)}s;animation-duration:${R(2.2,4).toFixed(2)}s"></i>`).join('');document.body.append(c);setTimeout(()=>c.remove(),7000)}
   flash();fanfare();setTimeout(fanfare,700);setTimeout(fanfare,1400);
-  $('go').onclick=()=>{S.done.seen=1;save();ding(700);mapView()};
+  bragOn({s:`${e.days}일 만에 15곳 모두`,h:'붕세권 정복!',st:'★★★★★',x:`${e.days}일 만에 붕세권 정복!`});$('go').onclick=()=>{S.done.seen=1;save();ding(700);mapView()};
   let arm=0;$('re').onclick=()=>{if(!arm){$('re').textContent='진행이 지워져요. 정말요?';arm=setTimeout(()=>{arm=0;if($('re'))$('re').textContent='처음부터 새로 하기'},2500);return}clearTimeout(arm);S=fresh();save();titleView()};
 }
 /* ---------- 소리 ---------- */
